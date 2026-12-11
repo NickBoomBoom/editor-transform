@@ -228,6 +228,89 @@ import { collectUnknownTags, DEFAULT_ALLOWED_TAGS } from "editor-transform";
 
 ---
 
+## 转 JSON 后的全部 `type`
+
+以 `@wangeditor-next/editor@6.6.2` 和当前 editor-v3 模块为准，默认转换链路会产生 **39 种元素 `type`**。
+`htmlToSlate()` 返回的是 `SlateElement[]`，所有元素都有 `type` 与 `children`；下表只列各类型自己的主要业务字段。
+根节点可以包含标题、段落、列表项、表格、自定义块等，`link` / `image` 则通常位于段落的 `children` 中。
+
+### 内置类型（19 种）
+
+| `type` | 含义 | 除 `type`、`children` 外的主要字段 |
+| --- | --- | --- |
+| `paragraph` | 普通段落 | `textAlign`、`indent`、`lineHeight` |
+| `header1` | 一级标题 | 通用块样式 |
+| `header2` | 二级标题 | 通用块样式 |
+| `header3` | 三级标题 | 通用块样式 |
+| `header4` | 四级标题 | 通用块样式 |
+| `header5` | 五级标题 | 通用块样式 |
+| `header6` | 六级标题 | 通用块样式 |
+| `blockquote` | 引用 | 通用块样式 |
+| `pre` | 代码块容器 | 子节点为 `code` |
+| `code` | 代码块内容 | `language` |
+| `divider` | 分割线 | `children: [{ text: '' }]` |
+| `list-item` | 列表项 | `ordered: boolean`、`level: number` |
+| `todo` | 待办项 | `checked: boolean` |
+| `link` | 行内链接 | `url`、`target` |
+| `image` | 图片 | `src`、`alt`、`href`、`style`、`width`、`height` |
+| `video` | 视频 | `src`、`poster`、`width`、`height`、`style`、对齐字段 |
+| `table` | 表格 | `width`、`height`、`columnWidths` |
+| `table-row` | 表格行 | 子节点为 `table-cell` |
+| `table-cell` | 表格单元格 | `isHeader`、`colSpan`、`rowSpan`、`width`、`hidden`、边框样式 |
+
+### editor-v3 自定义类型（20 种）
+
+| `type` | 含义 / 主要字段 |
+| --- | --- |
+| `audio` | 音频；`src` |
+| `insert-answer-box` | 答案框；`index: number`（从 1 开始） |
+| `proxyBrowser` | 代理浏览器；`objectId` |
+| `shadow-dom` | 影子 DOM；`doms: [{ tag, attrs, html }]` |
+| `textParseTaskTitle` | 任务标题 |
+| `textParseTaskContent` | 任务内容 |
+| `textParsePrompt` | 题干 |
+| `textParsePromptElement` | 题干要点 |
+| `textParsePromptElementContent` | 题干要点内容 |
+| `textParseQuestionKeywordTitle` | 问题关键词标题 |
+| `textParseQuestionKeywordContent` | 问题关键词内容 |
+| `textParseSubmitTaskNotice` | 提交任务须知 |
+| `textParseWorkOrderTitle` | 工单标题 |
+| `textParseWorkOrderContent` | 工单内容 |
+| `textParseSubmitContent` | 提交内容 |
+| `textParseTaskDescription` | 任务说明 |
+| `textParseContent` | 正文 |
+| `textParseQuestionKeyword` | 问题关键词 |
+| `textParsePromptContent` | 题干内容 |
+| `textParseEmphasis` | 强调 |
+
+16 种 `textParse*` 都是带 `children` 的文本容器，可以有 `lineHeight` 等通用块样式，文本样式在子节点上。
+
+### 文本节点没有 `type`
+
+例如 `{ text: '加粗', bold: true }` 是文本节点，不存在 `type: 'text'`。内置文本样式字段共 **11 种**：
+
+- 布尔样式：`bold`、`italic`、`underline`、`through`、`code`、`sub`、`sup`
+- 值样式：`color`、`bgColor`、`fontSize`、`fontFamily`
+
+可以在 TypeScript 中直接复用这份清单：
+
+```ts
+import {
+  BUILTIN_SLATE_ELEMENT_TYPES, // 19 种
+  EDITOR_V3_ELEMENT_TYPES,     // 20 种
+  KNOWN_SLATE_ELEMENT_TYPES,   // 39 种，不去重、按类别排列
+  TEXT_PARSE_ELEMENT_TYPES,    // 16 种
+  BUILTIN_SLATE_TEXT_MARKS,    // 11 种
+  type KnownSlateElementType,
+  type BuiltinSlateTextMark,
+} from 'editor-transform'
+```
+
+这些常量只描述**默认模块集合**。`SlateElement.type` 仍然保留为 `string`，因为通过 `registerModule()` 注册的额外业务节点可以产生这里没有的 `type`；完整结构与属性可对照
+`test/fixtures/editor-v3-full.json`。
+
+---
+
 ## 手工拼接 / 美化的 HTML
 
 真实 `getHtml()` 的输出是紧凑的一行；如果你拿到的是缩进美化过的 HTML，

@@ -5,6 +5,97 @@
  * `fontSize`, ...) through plugins, so the SDK must never narrow them.
  */
 
+/**
+ * Element nodes emitted by wangEditor's built-in modules.
+ *
+ * This is the built-in inventory, not a restriction on {@link SlateElement}:
+ * custom wangEditor modules may emit any other string.
+ */
+export const BUILTIN_SLATE_ELEMENT_TYPES = [
+  'paragraph',
+  'header1',
+  'header2',
+  'header3',
+  'header4',
+  'header5',
+  'header6',
+  'blockquote',
+  'pre',
+  'code',
+  'divider',
+  'list-item',
+  'todo',
+  'link',
+  'image',
+  'video',
+  'table',
+  'table-row',
+  'table-cell',
+] as const
+
+export type BuiltinSlateElementType = (typeof BUILTIN_SLATE_ELEMENT_TYPES)[number]
+
+/** The 16 business text nodes defined by editor-v3's text-parse module. */
+export const TEXT_PARSE_ELEMENT_TYPES = [
+  'textParseTaskTitle',
+  'textParseTaskContent',
+  'textParsePrompt',
+  'textParsePromptElement',
+  'textParsePromptElementContent',
+  'textParseQuestionKeywordTitle',
+  'textParseQuestionKeywordContent',
+  'textParseSubmitTaskNotice',
+  'textParseWorkOrderTitle',
+  'textParseWorkOrderContent',
+  'textParseSubmitContent',
+  'textParseTaskDescription',
+  'textParseContent',
+  'textParseQuestionKeyword',
+  'textParsePromptContent',
+  'textParseEmphasis',
+] as const
+
+export type TextParseElementType = (typeof TEXT_PARSE_ELEMENT_TYPES)[number]
+
+/** The other custom element nodes registered by editor-v3. */
+export const EDITOR_V3_ELEMENT_TYPES = [
+  'audio',
+  'insert-answer-box',
+  'proxyBrowser',
+  'shadow-dom',
+  ...TEXT_PARSE_ELEMENT_TYPES,
+] as const
+
+export type EditorV3ElementType = (typeof EDITOR_V3_ELEMENT_TYPES)[number]
+
+/** All element `type` values emitted by the SDK's default module set. */
+export const KNOWN_SLATE_ELEMENT_TYPES = [
+  ...BUILTIN_SLATE_ELEMENT_TYPES,
+  ...EDITOR_V3_ELEMENT_TYPES,
+] as const
+
+export type KnownSlateElementType = (typeof KNOWN_SLATE_ELEMENT_TYPES)[number]
+
+/**
+ * Text-node fields emitted by the built-in modules. Text nodes have no `type`.
+ * As with element nodes, additional custom marks remain valid.
+ */
+export const BUILTIN_SLATE_TEXT_MARKS = [
+  'bold',
+  'italic',
+  'underline',
+  'through',
+  'code',
+  'sub',
+  'sup',
+  'color',
+  'bgColor',
+  'fontSize',
+  'fontFamily',
+] as const
+
+export type BuiltinSlateTextMark = (typeof BUILTIN_SLATE_TEXT_MARKS)[number]
+
 /** A Slate text node. wangEditor emits `{ text: '' }` plus any active marks. */
 export interface SlateText {
   text: string
